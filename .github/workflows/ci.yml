@@ -74,7 +74,7 @@ jobs:
       - name: Check no sensitive files committed
         run: |
           # 防止误提交 .env / dump.rdb / node_modules
-          ! find . -name ".env" -not -path "./.git/*" | grep -q .
+          ! find . -name ".env" -not -path "./.git/*" -not -name ".env.example" | grep -q .
           ! find . -name "dump.rdb" -not -path "./.git/*" | grep -q .
           ! find . -type d -name "node_modules" -not -path "./.git/*" | grep -q .
           echo "✅ no sensitive files"
