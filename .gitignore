@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Env
+.env
+.env.local
+
+# Data
+data/raw/*.jsonl
+data/rag_index/
+data/rag_index_full/
+output/
+
+# Eval
+eval/results/*.png
+eval/results/*.json
+
+# 大二进制产物
+*.pkl
+artifacts/
+
+# Redis dump
+dump.rdb
+*.rdb
+
+# 日志 / 本地草稿
+*.log
+*.bak
+logs/
+scratch/
+TODO.local.md
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db

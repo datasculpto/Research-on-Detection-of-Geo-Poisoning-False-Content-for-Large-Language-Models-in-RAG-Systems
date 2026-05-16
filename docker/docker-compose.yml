@@ -1,0 +1,49 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: geo-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks: [geo-net]
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    container_name: geo-backend
+    restart: unless-stopped
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-deepseek}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-chat}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY}
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: geo_detector
+      RAG_CORPUS_PATH: data/labeled/synthetic.jsonl
+      RAG_INDEX_PATH: data/rag_index
+    volumes:
+      - ../data:/app/data
+    depends_on: [mongo]
+    networks: [geo-net]
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    container_name: geo-frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    networks: [geo-net]
+    ports:
+      - "8080:80"
+
+volumes:
+  mongo_data:
+
+networks:
+  geo-net:
+    driver: bridge

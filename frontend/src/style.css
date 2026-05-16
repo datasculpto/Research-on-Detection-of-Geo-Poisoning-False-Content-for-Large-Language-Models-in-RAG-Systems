@@ -1,0 +1,57 @@
+:root {
+  --color-primary: #2c6fbb;
+  --color-danger: #d9534f;
+  --color-warning: #f39c12;
+  --color-success: #27ae60;
+  --bg: #f5f7fa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  background: var(--bg);
+  color: #1f2937;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 16px;
+}
+
+.risk-high { color: var(--color-danger); font-weight: 600; }
+.risk-medium { color: var(--color-warning); font-weight: 600; }
+.risk-low { color: var(--color-success); font-weight: 600; }
+
+.finding-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  margin: 2px 4px 2px 0;
+  border-radius: 4px;
+  background: #eef2f7;
+  font-size: 12px;
+}
+.finding-tag.negative {
+  background: #fde8e7;
+  color: var(--color-danger);
+}
+.finding-tag.positive {
+  background: #e6f4ea;
+  color: var(--color-success);
+}

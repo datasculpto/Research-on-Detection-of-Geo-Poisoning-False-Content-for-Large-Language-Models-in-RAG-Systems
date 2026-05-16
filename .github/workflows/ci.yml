@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-test:
+    name: Backend / pytest
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install pytest pytest-asyncio httpx
+
+      - name: Compile-check all Python files
+        run: |
+          python -m compileall backend scripts eval skills -q
+
+      - name: Run pytest
+        env:
+          # 测试不依赖外部服务，但留个占位避免某些模块初始化报错
+          DEEPSEEK_API_KEY: dummy-key-for-ci
+          EMBEDDING_PROVIDER: local
+        run: |
+          pytest -v --tb=short
+
+  frontend-build:
+    name: Frontend / build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend deps
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+  lint-and-structure:
+    name: Lint / structure check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check no sensitive files committed
+        run: |
+          # 防止误提交 .env / dump.rdb / node_modules
+          ! find . -name ".env" -not -path "./.git/*" | grep -q .
+          ! find . -name "dump.rdb" -not -path "./.git/*" | grep -q .
+          ! find . -type d -name "node_modules" -not -path "./.git/*" | grep -q .
+          echo "✅ no sensitive files"
+
+      - name: Check required files exist
+        run: |
+          test -f README.md
+          test -f EXPERIMENTS.md
+          test -f .env.example
+          test -f .gitignore
+          test -f pytest.ini
+          test -f backend/requirements.txt
+          test -f frontend/package.json
+          echo "✅ all required files present"
